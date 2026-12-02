@@ -1,0 +1,23 @@
+name: Verify Next.js security patch
+on:
+  push:
+    branches:
+      - security/verify-next-16.4.5
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Verify installed version
+        run: node -e "if (require('next/package.json').version !== '16.4.5') process.exit(1)"
+      - run: pnpm test
+      - run: pnpm audit --prod
+      - run: docker build --tag camino-security-test .
